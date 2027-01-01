@@ -237,7 +237,7 @@ void _mali_osk_pm_dev_ref_dec(void)
       	
 	if(_mali_osk_atomic_dec_return(&mali_pm_ref_count) == 0)
 	{
-		_mali_osk_timer_mod(pm_timer, _mali_osk_time_mstoticks(mali_pm_wq ? 15 : 3000));
+		_mali_osk_timer_mod(pm_timer, _mali_osk_time_mstoticks(mali_pm_wq ? 250 : 3000));
 	}
 
 	MALI_DEBUG_PRINT(4, ("Mali OSK PM: Power ref released (%u)\n", _mali_osk_atomic_read(&mali_pm_ref_count)));
