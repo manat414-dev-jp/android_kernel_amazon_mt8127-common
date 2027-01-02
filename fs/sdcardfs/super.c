@@ -121,7 +121,7 @@ static int sdcardfs_remount_fs(struct super_block *sb, int *flags, char *options
 		err = -EINVAL;
 	}
 	if (!err)
-		err = parse_options_remount(sb, options, *flags & ~MS_SILENT,
+		err = parse_options_remount(sb, options, *flags & MS_SILENT,
 				&SDCARDFS_SB(sb)->vfsopts);
 
 	return err;

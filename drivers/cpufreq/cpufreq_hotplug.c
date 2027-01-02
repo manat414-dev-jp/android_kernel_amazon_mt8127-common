@@ -405,6 +405,10 @@ void hp_based_cpu_num(int num)
 
 		dbs_info = &per_cpu(hp_cpu_dbs_info, 0);	/* TODO: FIXME, cpu = 0 */
 		policy = dbs_info->cdbs.cur_policy;
+		if (!policy) {
+			mutex_unlock(&hp_mutex);
+			return;
+		}
 
 		dbs_freq_increase(policy, policy->max);
 		g_trigger_hp_work = CPU_HOTPLUG_WORK_TYPE_BASE;
@@ -894,17 +898,22 @@ static void hp_dbs_timer(struct work_struct *work)
 {
 	struct hp_cpu_dbs_info_s *dbs_info =
 	    container_of(work, struct hp_cpu_dbs_info_s, cdbs.work.work);
-	unsigned int cpu = dbs_info->cdbs.cur_policy->cpu;
-	struct hp_cpu_dbs_info_s *core_dbs_info = &per_cpu(hp_cpu_dbs_info,
-							   cpu);
-	struct dbs_data *dbs_data = dbs_info->cdbs.cur_policy->governor_data;
+	unsigned int cpu;
+	struct hp_cpu_dbs_info_s *core_dbs_info;
+	struct dbs_data *dbs_data;
 	struct hp_dbs_tuners *hp_tuners;
 
-	int delay = 0, sample_type = core_dbs_info->sample_type;
+	int delay = 0, sample_type;
 	bool modify_all = true;
 
+	if (!dbs_info->cdbs.cur_policy)
+		return;
+	cpu = dbs_info->cdbs.cur_policy->cpu;
+	core_dbs_info = &per_cpu(hp_cpu_dbs_info, cpu);
+	dbs_data = dbs_info->cdbs.cur_policy->governor_data;
 	if (!dbs_data)
 		return;
+	sample_type = core_dbs_info->sample_type;
 	hp_tuners = dbs_data->tuners;
 	if (!hp_tuners)
 		return;
@@ -1324,6 +1333,10 @@ static ssize_t store_cpu_num_base(struct dbs_data *dbs_data, const char *buf, si
 	if (online_cpus_count < input && online_cpus_count < hp_tuners->cpu_num_limit) {
 		struct cpufreq_policy *policy = per_cpu(hp_cpu_dbs_info, 0).cdbs.cur_policy;	/* TODO: FIXME, cpu = 0 */
 
+		if (!policy) {
+			mutex_unlock(&hp_mutex);
+			return count;
+		}
 		dbs_freq_increase(policy, policy->max);
 		g_trigger_hp_work = CPU_HOTPLUG_WORK_TYPE_BASE;
 		/* schedule_delayed_work_on(0, &hp_work, 0); */
