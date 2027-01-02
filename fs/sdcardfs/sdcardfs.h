@@ -54,7 +54,7 @@
  * Android's sdcard daemon mounts every view (default/read/write) as its own
  * superblock with its own gid/mask, so the view options live in the superblock.
  */
-#define SDCARDFS_NAME "esdfs"
+#define SDCARDFS_NAME "sdcardfs"
 #define SDCARDFS_SUPER_MAGIC 0x5dca2df5
 
 /* sdcardfs root inode number */
